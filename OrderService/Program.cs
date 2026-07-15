@@ -4,6 +4,7 @@ using OrderService.Data;
 using OrderService.Interfaces;
 using OrderService.Mapping;
 using OrderService.Repository;
+using OrderService.Services.Messaging;
 using Shared.Common.Extensions;
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,10 +24,16 @@ builder.Services.AddAutoMapper(typeof(MappingProfile));
 builder.Services.AddScoped<IOrderRepository, OrderRepository>();
 
 builder.Services.AddScoped<IOrderService, OrderService.Services.OrderService>();
+builder.Services.AddScoped<AzureServiceBusService>();
 
+//builder.Services.AddHttpClient<IProductServiceClient, ProductServiceClient>(client =>
+//{
+//    client.BaseAddress = new Uri("https://localhost:7002/");
+//});
 builder.Services.AddHttpClient<IProductServiceClient, ProductServiceClient>(client =>
 {
-    client.BaseAddress = new Uri("https://localhost:7002/");
+    client.BaseAddress = new Uri(
+        builder.Configuration["ServiceUrls:ApiGateway"]!);
 });
 
 var app = builder.Build();

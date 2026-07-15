@@ -81,4 +81,20 @@ public class ProductService : IProductService
 
         await _repository.DeleteAsync(product);
     }
+
+    public async Task ReduceStockAsync(int productId, int quantity)
+    {
+        var product = await _repository.GetByIdAsync(productId);
+
+        if (product == null)
+            throw new NotFoundException($"Product {productId} not found.");
+
+        if (product.AvailableQuantity < quantity)
+            throw new ValidationException(
+                $"Insufficient stock for Product {productId}.");
+
+        product.AvailableQuantity -= quantity;
+
+        await _repository.UpdateAsync(product);
+    }
 }

@@ -28,7 +28,7 @@ public class ProductServiceClient : IProductServiceClient
 
         //return response.Data;
 
-        var response = await _httpClient.GetAsync($"api/Product/{productId}");
+        var response = await _httpClient.GetAsync($"product/{productId}");
 
         if (response.StatusCode == HttpStatusCode.NotFound)
         {

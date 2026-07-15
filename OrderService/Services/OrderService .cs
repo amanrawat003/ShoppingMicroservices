@@ -3,8 +3,9 @@ using OrderService.Clients;
 using OrderService.DTOs;
 using OrderService.Interfaces;
 using OrderService.Models;
-
+using OrderService.Services.Messaging;
 using Shared.Common.Exceptions;
+using Shared.Contracts.Events;
 
 namespace OrderService.Services;
 
@@ -13,13 +14,14 @@ public class OrderService : IOrderService
     private readonly IOrderRepository _repository;
     private readonly IMapper _mapper;
     private readonly IProductServiceClient _productClient;
-
+    private readonly AzureServiceBusService _azureServiceBusService;
     public OrderService(IOrderRepository repository,
-                        IMapper mapper, IProductServiceClient productClient)
+                        IMapper mapper, IProductServiceClient productClient, AzureServiceBusService azureServiceBusService)
     {
         _repository = repository;
         _mapper = mapper;
         _productClient = productClient;
+        _azureServiceBusService = azureServiceBusService;
     }
 
     public async Task<List<OrderResponse>> GetAllAsync()
@@ -84,6 +86,19 @@ public class OrderService : IOrderService
         order.TotalAmount = total;
 
         var created = await _repository.CreateAsync(order);
+        // Publish Event to Azure Service Bus
+        foreach (var item in created.OrderItems)
+        {
+            var orderCreatedEvent = new OrderCreatedEvent
+            {
+                OrderId = created.Id,
+                ProductId = item.ProductId,
+                Quantity = item.Quantity,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            await _azureServiceBusService.PublishOrderCreatedEventAsync(orderCreatedEvent);
+        }
 
         return _mapper.Map<OrderResponse>(created);
     }

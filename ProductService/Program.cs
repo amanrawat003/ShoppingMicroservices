@@ -4,6 +4,7 @@ using ProductService.Data;
 using ProductService.Interfaces;
 using ProductService.Mappings;
 using ProductService.Repositories;
+using ProductService.Services.Messaging;
 using Shared.Common.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,10 +18,11 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddDbContext<ProductDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
-
+builder.Services.AddHostedService<ProductStockConsumer>();
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 
 builder.Services.AddScoped<IProductService, ProductService.Services.ProductService>();
+
 
 builder.Services.AddAutoMapper(typeof(ProductProfile));
 

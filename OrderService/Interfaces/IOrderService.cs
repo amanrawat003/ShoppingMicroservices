@@ -11,5 +11,6 @@ namespace OrderService.Interfaces
         Task<OrderResponse> CreateAsync(CreateOrderRequest request);
 
         Task DeleteAsync(int id);
+
     }
 }
