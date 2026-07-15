@@ -4,6 +4,7 @@ using ProductService.Data;
 using ProductService.Interfaces;
 using ProductService.Mappings;
 using ProductService.Repositories;
+using Shared.Common.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,6 +25,7 @@ builder.Services.AddScoped<IProductService, ProductService.Services.ProductServi
 builder.Services.AddAutoMapper(typeof(ProductProfile));
 
 var app = builder.Build();
+app.UseGlobalExceptionMiddleware();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

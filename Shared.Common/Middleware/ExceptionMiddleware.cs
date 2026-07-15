@@ -68,8 +68,13 @@ public class ExceptionMiddleware
         {
             Success = false,
             Message = message,
-            Data = null
+            StatusCode = (int)statusCode,
+            Data = null,
+            Errors = new List<string>()
         };
+        //    var response = ApiResponse<object>.FailureResponse(
+        //message,
+        //(int)statusCode);
 
         context.Response.ContentType = "application/json";
         context.Response.StatusCode = (int)statusCode;

@@ -1,0 +1,17 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace OrderService.Models;
+
+public class Order
+{
+    [Key]
+    public int Id { get; set; }
+
+    public int CustomerId { get; set; }
+
+    public DateTime OrderDate { get; set; } = DateTime.UtcNow;
+
+    public decimal TotalAmount { get; set; }
+
+    public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
+}
